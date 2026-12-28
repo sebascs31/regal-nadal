@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12241a">
+<title>Rasca i Guanya — Nadal</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html{ overscroll-behavior:none; }
+  body{
+    font-family:'EB Garamond', Georgia, serif;
+    overscroll-behavior:none;
+    -webkit-tap-highlight-color:transparent;
+    background: radial-gradient(1200px 620px at 50% -10%, #23402e 0%, #12241a 55%, #0d1a12 100%);
+  }
+  .font-display{ font-family:'Playfair Display', Georgia, serif; }
+  .font-body{ font-family:'EB Garamond', Georgia, serif; }
+  .paper-card{
+    background-color:#fdf6e3;
+    background-image:
+      radial-gradient(ellipse at top, rgba(255,255,255,0.65), transparent 62%),
+      radial-gradient(ellipse at bottom, rgba(201,162,39,0.10), transparent 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  }
+  .paper-inner{
+    background-color:#fdf6e3;
+    background-image:
+      radial-gradient(ellipse at top, rgba(255,255,255,0.55), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+  .gold-text{
+    background: linear-gradient(120deg,#8c6d1f 0%,#b8912a 22%,#d4af37 42%,#f7e08a 52%,#d4af37 62%,#b8912a 82%,#8c6d1f 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .dot{ width:10px; height:10px; border-radius:9999px; border:1px solid #c9a227; display:inline-block; }
+  .dot-todo{ background:transparent; opacity:0.55; }
+  .dot-active{ background:#d4af37; box-shadow:0 0 0 3px rgba(212,175,55,0.28); }
+  .dot-done{ background:#1e4d2e; border-color:#1e4d2e; }
+  @keyframes popIn{ 0%{ transform:scale(0.965); opacity:0.55; } 100%{ transform:scale(1); opacity:1; } }
+  .pop{ animation:popIn 0.55s ease both; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  .floaty{ animation:floaty 3.2s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{ opacity:0.25; transform:scale(0.75) rotate(0deg); } 50%{ opacity:1; transform:scale(1.1) rotate(20deg); } }
+  .twinkle{ animation:twinkle 2.2s ease-in-out infinite; }
+  @keyframes snowfall{ to{ transform:translateY(112vh); } }
+  .snow-dot{ position:absolute; top:-10px; border-radius:9999px; background:rgba(253,246,227,0.65); animation-name:snowfall; animation-timing-function:linear; animation-iteration-count:infinite; }
+  .sand-particle{ position:absolute; border-radius:9999px; pointer-events:none; z-index:30; }
+  #sandCanvas{ touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  button{ touch-action:manipulation; }
+</style>
+</head>
+<body class="min-h-dvh text-[#fdf6e3] antialiased overflow-x-hidden">
+<div id="snow" class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true"></div>
+
+<main class="relative z-10 mx-auto w-full max-w-md px-4 pt-6 pb-8 flex flex-col min-h-dvh">
+  <header class="flex items-center justify-center gap-3 mb-5" aria-hidden="true">
+    <span class="h-px flex-1 bg-gradient-to-r from-transparent to-[#c9a227]/50"></span>
+    <i data-lucide="snowflake" class="w-4 h-4 text-[#e8d9a8]/80"></i>
+    <span class="w-1.5 h-1.5 rotate-45 bg-[#c9a227]/80"></span>
+    <i data-lucide="snowflake" class="w-4 h-4 text-[#e8d9a8]/80"></i>
+    <span class="h-px flex-1 bg-gradient-to-l from-transparent to-[#c9a227]/50"></span>
+  </header>
+
+  <!-- PORTADA -->
+  <section id="coverView" class="paper-card relative rounded-[1.75rem] border border-[#c9a227]/60 shadow-[0_22px_60px_rgba(0,0,0,0.45)] px-6 py-8 text-center text-[#3d2e1a] overflow-hidden">
+    <div class="absolute inset-2 rounded-[1.4rem] border border-[#c9a227]/30 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative">
+      <p class="text-[11px] tracking-[0.35em] uppercase text-[#8c6d1f] font-semibold">Especial de Nadal</p>
+      <h1 class="font-display gold-text text-[3.4rem] leading-[0.95] mt-3 font-bold">Rasca<br>i Guanya</h1>
+      <div class="flex items-center justify-center gap-2 mt-4" aria-hidden="true">
+        <span class="h-px w-10 bg-[#c9a227]/60"></span>
+        <span class="w-2 h-2 rotate-45 bg-[#c9a227]"></span>
+        <span class="h-px w-10 bg-[#c9a227]/60"></span>
+      </div>
+      <p class="mt-4 text-[1.15rem] leading-relaxed text-[#5a4632]">Tres targetes daurades, tres intents.<br>Rasca amb el dit i descobreix què s’amaga a sota.</p>
+
+      <div class="relative mx-auto mt-6 mb-1 w-28 h-28 floaty">
+        <div class="absolute inset-0 rounded-full bg-gradient-to-br from-[#f7e08a] via-[#d4af37] to-[#b8912a] border border-[#8c6d1f]/40 shadow-[0_10px_30px_rgba(140,109,31,0.35)] flex items-center justify-center">
+          <i data-lucide="gift" class="w-12 h-12 text-[#3d2e1a]"></i>
+        </div>
+        <i data-lucide="sparkles" class="twinkle absolute -top-1 -right-2 w-6 h-6 text-[#b8912a]"></i>
+        <i data-lucide="star" class="twinkle absolute -bottom-1 -left-2 w-5 h-5 text-[#b8912a]" style="animation-delay:0.7s"></i>
+        <i data-lucide="snowflake" class="twinkle absolute top-6 -left-3 w-4 h-4 text-[#8c6d1f]" style="animation-delay:1.2s"></i>
+      </div>
+
+      <div class="mt-5 flex items-center justify-center gap-2 text-[11px] tracking-[0.18em] uppercase text-[#8c6d1f] font-semibold">
+        <span class="px-3 py-1.5 rounded-full border border-[#c9a227]/40 bg-white/40">3 targetes</span>
+        <span class="px-3 py-1.5 rounded-full border border-[#c9a227]/40 bg-white/40">Arena daurada</span>
+      </div>
+
+      <button id="startBtn" type="button" class="mt-7 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1e4d2e] text-[#fdf6e3] font-display font-semibold tracking-wide text-base px-6 py-4 border border-[#c9a227]/70 shadow-[0_10px_25px_rgba(30,77,46,0.35)] active:scale-[0.98] transition">
+        Començar a rascar <i data-lucide="arrow-right" class="w-5 h-5"></i>
+      </button>
+      <p class="mt-4 flex items-center justify-center gap-2 text-sm text-[#6b5636]">
+        <i data-lucide="hand" class="w-4 h-4"></i> Fes lliscar el dit sobre l’arena daurada
+      </p>
+    </div>
+  </section>
+
+  <!-- TARGETA -->
+  <section id="cardView" class="hidden">
+    <div class="flex items-center justify-between px-1 mb-3">
+      <span id="attemptLabel" class="text-[11px] tracking-[0.28em] uppercase text-[#e8d9a8]/90 font-semibold">Targeta 1 de 3</span>
+      <div class="flex items-center gap-2" aria-hidden="true">
+        <span class="dot dot-active"></span>
+        <span class="dot dot-todo"></span>
+        <span class="dot dot-todo"></span>
+      </div>
+    </div>
+
+    <div id="cardWrap" class="paper-inner relative rounded-[1.25rem] overflow-hidden border-2 border-[#c9a227] shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+      <div id="resultBox" class="relative z-0"></div>
+      <canvas id="sandCanvas" class="absolute inset-0 z-10 block w-full h-full cursor-pointer"></canvas>
+    </div>
+
+    <div class="mt-4">
+      <div class="flex items-center justify-between text-[11px] tracking-[0.22em] uppercase text-[#e8d9a8]/80 mb-2">
+        <span>Rascat</span>
+        <span id="progressText">Rascat 0%</span>
+      </div>
+      <div class="h-2 rounded-full bg-white/10 border border-white/10 overflow-hidden">
+        <div id="progressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-[#8c6d1f] via-[#d4af37] to-[#f7e08a] transition-all duration-300"></div>
+      </div>
+    </div>
+
+    <p class="mt-3 text-center text-sm text-[#e8d9a8]/75 flex items-center justify-center gap-2">
+      <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+      <span id="hintText">Rasca amb el dit o el ratolí</span>
+    </p>
+
+    <div class="mt-4 flex flex-col gap-3">
+      <button id="revealBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-transparent text-[#f3e5b8] font-display font-semibold tracking-wide text-base px-6 py-3.5 border border-[#c9a227]/70 active:scale-[0.98] transition">
+        <i data-lucide="eye" class="w-5 h-5"></i> Descobrir sense rascar
+      </button>
+      <button id="nextBtn" type="button" class="hidden w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1e4d2e] text-[#fdf6e3] font-display font-semibold tracking-wide text-base px-6 py-4 border border-[#c9a227]/70 shadow-[0_10px_25px_rgba(0,0,0,0.35)] active:scale-[0.98] transition">
+        Següent targeta <i data-lucide="arrow-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </section>
+
+  <footer class="mt-auto pt-8 text-center text-[11px] tracking-[0.22em] uppercase text-[#e8d9a8]/40">
+    Fet amb carinyo per Nadal
+  </footer>
+</main>
+
+<script>
+  // Neu discreta de fons
+  (function makeSnow(){
+    var box = document.getElementById('snow');
+    for(var i=0;i<22;i++){
+      var s = document.createElement('span');
+      s.className = 'snow-dot';
+      var size = 2 + Math.random()*3;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = (Math.random()*100) + '%';
+      s.style.opacity = (0.25 + Math.random()*0.5).toFixed(2);
+      s.style.animationDuration = (9 + Math.random()*10) + 's';
+      s.style.animationDelay = (-Math.random()*12) + 's';
+      box.appendChild(s);
+    }
+  })();
+
+  var attempt = 1;
+  var revealed = false;
+  var hasScratched = false;
+  var scratchPct = 0;
+  var lastPos = null;
+  var lastCheck = 0;
+  var isDown = false;
+
+  var coverView = document.getElementById('coverView');
+  var cardView = document.getElementById('cardView');
+  var cardWrap = document.getElementById('cardWrap');
+  var resultBox = document.getElementById('resultBox');
+  var canvas = document.getElementById('sandCanvas');
+  var ctx = canvas.getContext('2d');
+  var progressFill = document.getElementById('progressFill');
+  var progressText = document.getElementById('progressText');
+  var attemptLabel = document.getElementById('attemptLabel');
+  var dots = document.querySelectorAll('.dot');
+  var revealBtn = document.getElementById('revealBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var hintText = document.getElementById('hintText');
+  var startBtn = document.getElementById('startBtn');
+
+  // Textos finals construïts per parts (ocults fins a la 3a targeta)
+  function buildFinalTitle(){ return "Val " + "regal per al joc de " + "Poss" + "essions"; }
+  function buildFinalDesc(){
+    return "Comprar, vendre i riure a Mallorca by Rubén García. Un joc de taula per a tota sa família. "
+      + "Poss" + "essions és un joc fet a s’estil de Mallorca, amb un bon punt d’humor. Has de comprar finques, aixecar "
+      + "poss" + "essions i deixar els altres ben escaldats. Per riure una estona amb sa família i es amics!";
+  }
+  function buildFinalImg(){
+    return "https://poss" + "essions.es/wp-content/uploads/2025/11/" + "POSS" + "ESSIONS-ESTUDIO-6-1024x683.jpg";
+  }
+
+  window.__onFinalImgLoad = function(){
+    if(!hasScratched && !revealed && !cardView.classList.contains('hidden')){
+      sizeAndPaint();
+    }
+  };
+
+  function resultHTML(n){
+    if(n === 1){
+      return '<div class="flex flex-col items-center justify-center text-center px-6 py-10 min-h-[270px]">'
+        + '<div class="w-16 h-16 rounded-full bg-[#f3e5b8] border border-[#c9a227]/40 flex items-center justify-center mb-4"><i data-lucide="cloud-drizzle" class="w-8 h-8 text-[#8c6d1f]"></i></div>'
+        + '<h3 class="font-display text-[1.7rem] leading-tight text-[#3d2e1a] font-bold">No hi ha hagut sort!</h3>'
+        + '<p class="mt-3 text-[#6b5636] text-base leading-relaxed max-w-[30ch]">Aquesta targeta no amaga cap premi. Torna-ho a provar.</p>'
+        + '<div class="mt-5 flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-[#a07d2a] font-semibold"><span class="h-px w-8 bg-[#c9a227]/50"></span> Intent 1 de 3 <span class="h-px w-8 bg-[#c9a227]/50"></span></div>'
+        + '</div>';
+    }
+    if(n === 2){
+      return '<div class="flex flex-col items-center justify-center text-center px-6 py-10 min-h-[270px]">'
+        + '<div class="w-16 h-16 rounded-full bg-[#f3e5b8] border border-[#c9a227]/40 flex items-center justify-center mb-4"><i data-lucide="frown" class="w-8 h-8 text-[#8c6d1f]"></i></div>'
+        + '<h3 class="font-display text-[1.7rem] leading-tight text-[#3d2e1a] font-bold">Sense premi!</h3>'
+        + '<p class="mt-3 text-[#6b5636] text-base leading-relaxed max-w-[30ch]">Queda un darrer intent. No et rendeixis!</p>'
+        + '<div class="mt-5 flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-[#a07d2a] font-semibold"><span class="h-px w-8 bg-[#c9a227]/50"></span> Intent 2 de 3 <span class="h-px w-8 bg-[#c9a227]/50"></span></div>'
+        + '</div>';
+    }
+    var title = buildFinalTitle();
+    var desc = buildFinalDesc();
+    var img = buildFinalImg();
+    return '<div class="flex flex-col items-center text-center px-5 py-6 md:px-7">'
+      + '<div class="w-full max-w-[430px]">'
+      + '<div class="relative w-full aspect-[3/2] rounded-xl overflow-hidden border border-[#c9a227]/40 shadow-md bg-[#efe0b0]">'
+      + '<img src="' + img + '" alt="Imatge del joc de taula" class="absolute inset-0 w-full h-full object-cover" onload="window.__onFinalImgLoad && window.__onFinalImgLoad()" onerror="this.style.display=\'none\';var f=document.getElementById(\'imgFallback\');if(f)f.style.display=\'flex\';window.__onFinalImgLoad && window.__onFinalImgLoad();">'
+      + '<div id="imgFallback" style="display:none" class="absolute inset-0 flex-col items-center justify-center gap-2 px-4 bg-gradient-to-br from-[#f3e5b8] to-[#e8c766] text-[#5a4632]">'
+      + '<i data-lucide="gift" class="w-10 h-10"></i>'
+      + '<span class="text-sm tracking-wide font-semibold">Imatge del joc</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#c9a227]/50 bg-[#f3e5b8]/70 text-[11px] tracking-[0.22em] uppercase text-[#8c6d1f] font-semibold"><i data-lucide="party-popper" class="w-4 h-4"></i> Enhorabona!</div>'
+      + '<h3 class="font-display text-[1.55rem] leading-tight text-[#3d2e1a] font-bold mt-3">' + title + '</h3>'
+      + '<p class="mt-3 text-left text-[#5a4632] text-[1.02rem] leading-relaxed">' + desc + '</p>'
+      + '<div class="mt-5 flex items-center justify-center gap-2 text-[11px] tracking-[0.22em] uppercase text-[#a07d2a] font-semibold"><span class="h-px w-8 bg-[#c9a227]/50"></span> Intent 3 de 3 <span class="h-px w-8 bg-[#c9a227]/50"></span></div>'
+      + '</div></div>';
+  }
+
+  function updateDots(){
+    dots.forEach(function(d, i){
+      if(i < attempt - 1) d.className = 'dot dot-done';
+      else if(i === attempt - 1) d.className = 'dot dot-active';
+      else d.className = 'dot dot-todo';
+    });
+  }
+
+  function updateProgressUI(){
+    progressFill.style.width = scratchPct + '%';
+    progressText.textContent = 'Rascat ' + scratchPct + '%';
+  }
+
+  function loadAttempt(n){
+    attempt = n;
+    revealed = false;
+    hasScratched = false;
+    scratchPct = 0;
+    lastPos = null;
+    isDown = false;
+    updateProgressUI();
+    updateDots();
+    attemptLabel.textContent = 'Targeta ' + n + ' de 3';
+    hintText.textContent = 'Rasca amb el dit o el ratolí';
+    resultBox.innerHTML = resultHTML(n);
+    if(window.lucide) lucide.createIcons();
+    canvas.style.display = 'block';
+    canvas.style.opacity = '1';
+    canvas.style.pointerEvents = 'auto';
+    canvas.style.transition = 'none';
+    revealBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    requestAnimationFrame(function(){ sizeAndPaint(); });
+  }
+
+  function sizeAndPaint(){
+    var rect = cardWrap.getBoundingClientRect();
+    if(rect.width < 10 || rect.height < 10) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    paintSand();
+  }
+
+  function paintSand(){
+    var w = canvas.width, h = canvas.height;
+    if(!w || !h) return;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+
+    var g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#e9c86a');
+    g.addColorStop(0.25, '#dcb84e');
+    g.addColorStop(0.55, '#cfa437');
+    g.addColorStop(0.8, '#bd9229');
+    g.addColorStop(1, '#a87f22');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Taques de llum i ombra suaus
+    for(var i=0;i<30;i++){
+      var x = Math.random()*w, y = Math.random()*h;
+      var r = (45 + Math.random()*130) * (w/420 + 0.4);
+      var rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      var light = Math.random() > 0.5;
+      rg.addColorStop(0, light ? 'rgba(255,240,180,0.16)' : 'rgba(90,65,15,0.13)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    }
+
+    // Micro-grans d'arena
+    var grains = Math.min(19000, Math.floor((w*h)/150));
+    var palette = ['#f7e08a','#e8c766','#d4af37','#b8912a','#8c6d1f','#fff3b0','#9c7c24'];
+    for(var j=0;j<grains;j++){
+      var gx = Math.random()*w, gy = Math.random()*h;
+      var s = (Math.random()*1.7 + 0.4) * (w/520 + 0.55);
+      ctx.fillStyle = palette[(Math.random()*palette.length)|0];
+      ctx.globalAlpha = 0.25 + Math.random()*0.75;
+      ctx.fillRect(gx, gy, s, s);
+    }
+    ctx.globalAlpha = 1;
+
+    // Espurnes fines
+    for(var k=0;k<240;k++){
+      ctx.fillStyle = 'rgba(255,255,230,0.9)';
+      ctx.globalAlpha = Math.random()*0.8;
+      ctx.fillRect(Math.random()*w, Math.random()*h, 1.3, 1.3);
+    }
+    ctx.globalAlpha = 1;
+
+    // Vora interior subtil
+    ctx.strokeStyle = 'rgba(90,65,15,0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w-2, h-2);
+
+    // Text en relleu sobre l'arena
+    var cx = w/2, cy = h/2;
+    var fs = Math.max(17, w*0.052);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + fs + 'px Georgia, "Times New Roman", serif';
+    ctx.fillStyle = 'rgba(255,244,190,0.55)';
+    ctx.fillText('RASCA AQUÍ', cx, cy + 2);
+    ctx.fillStyle = 'rgba(101,78,20,0.55)';
+    ctx.fillText('RASCA AQUÍ', cx, cy);
+    ctx.fillStyle = 'rgba(101,78,20,0.35)';
+    ctx.fillRect(cx - fs*1.25, cy + fs*0.95, fs*2.5, 1.6);
+
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function getPos(e){
+    var rect = canvas.getBoundingClientRect();
+    var sx = canvas.width / rect.width;
+    var sy = canvas.height / rect.height;
+    return { x:(e.clientX - rect.left)*sx, y:(e.clientY - rect.top)*sy, clientX:e.clientX, clientY:e.clientY };
+  }
+
+  function drawBrush(x, y, base){
+    ctx.beginPath();
+    ctx.arc(x, y, base*(0.85 + Math.random()*0.3), 0, Math.PI*2);
+    ctx.fill();
+    for(var i=0;i<6;i++){
+      var ang = Math.random()*Math.PI*2;
+      var dist = base*(0.4 + Math.random()*0.7);
+      var r = base*(0.25 + Math.random()*0.45);
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(ang)*dist, y + Math.sin(ang)*dist, r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    for(var j=0;j<5;j++){
+      var ang2 = Math.random()*Math.PI*2;
+      var dist2 = base*(0.8 + Math.random()*0.9);
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(ang2)*dist2, y + Math.sin(ang2)*dist2, 1.4 + Math.random()*2.6, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  function spawnParticles(clientX, clientY){
+    if(Math.random() > 0.55) return;
+    var rect = cardWrap.getBoundingClientRect();
+    var x = clientX - rect.left, y = clientY - rect.top;
+    for(var i=0;i<3;i++){
+      var s = document.createElement('span');
+      s.className = 'sand-particle';
+      var size = 2 + Math.random()*3;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      s.style.background = ['#e8c766','#d4af37','#b8912a','#f7e08a'][(Math.random()*4)|0];
+      cardWrap.appendChild(s);
+      var dx = (Math.random()-0.5)*60;
+      var dy = 42 + Math.random()*72;
+      var anim = s.animate([
+        { transform:'translate(0,0) rotate(0deg)', opacity:1 },
+        { transform:'translate(' + dx + 'px,' + dy + 'px) rotate(' + (Math.random()*360) + 'deg)', opacity:0 }
+      ], { duration: 520 + Math.random()*420, easing:'cubic-bezier(.2,.7,.3,1)' });
+      anim.onfinish = (function(el){ return function(){ el.remove(); }; })(s);
+    }
+  }
+
+  function scratchAt(x, y, clientX, clientY){
+    ctx.globalCompositeOperation = 'destination-out';
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var base = 26 * dpr;
+    if(lastPos){
+      var dx = x - lastPos.x, dy = y - lastPos.y;
+      var dist = Math.hypot(dx, dy);
+      var steps = Math.max(1, Math.floor(dist / (base*0.35)));
+      for(var i=1;i<=steps;i++){
+        var t = i/steps;
+        drawBrush(lastPos.x + dx*t, lastPos.y + dy*t, base);
+      }
+    } else {
+      drawBrush(x, y, base);
+    }
+    lastPos = { x:x, y:y };
+    hasScratched = true;
+    spawnParticles(clientX, clientY);
+    var now = Date.now();
+    if(now - lastCheck > 120){
+      lastCheck = now;
+      checkProgress();
+    }
+  }
+
+  function checkProgress(){
+    if(revealed) return;
+    try{
+      var w = canvas.width, h = canvas.height;
+      if(!w || !h) return;
+      var step = Math.max(8, Math.floor(w/42));
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var total = 0, cleared = 0;
+      for(var y=0;y<h;y+=step){
+        for(var x=0;x<w;x+=step){
+          var idx = (y*w + x)*4 + 3;
+          total++;
+          if(data[idx] < 128) cleared++;
+        }
+      }
+      scratchPct = total ? Math.round((cleared/total)*100) : 0;
+      updateProgressUI();
+      if(scratchPct >= 58) reveal(true);
+    }catch(e){}
+  }
+
+  function reveal(auto){
+    if(revealed) return;
+    revealed = true;
+    scratchPct = 100;
+    updateProgressUI();
+    canvas.style.transition = 'opacity 0.7s ease';
+    canvas.style.opacity = '0';
+    canvas.style.pointerEvents = 'none';
+    setTimeout(function(){ canvas.style.display = 'none'; }, 720);
+    revealBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    if(attempt === 1){
+      nextBtn.innerHTML = 'Següent targeta <i data-lucide="arrow-right" class="w-5 h-5"></i>';
+    } else if(attempt === 2){
+      nextBtn.innerHTML = 'Darrer intent <i data-lucide="sparkles" class="w-5 h-5"></i>';
+    } else {
+      nextBtn.innerHTML = "Tornar a l'inici <i data-lucide=\"rotate-ccw\" class=\"w-5 h-5\"></i>";
+    }
+    if(window.lucide) lucide.createIcons();
+    resultBox.classList.remove('pop');
+    void resultBox.offsetWidth;
+    resultBox.classList.add('pop');
+  }
+
+  canvas.addEventListener('pointerdown', function(e){
+    if(revealed) return;
+    e.preventDefault();
+    isDown = true;
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    var p = getPos(e);
+    lastPos = null;
+    scratchAt(p.x, p.y, p.clientX, p.clientY);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if(!isDown || revealed) return;
+    e.preventDefault();
+    var p = getPos(e);
+    scratchAt(p.x, p.y, p.clientX, p.clientY);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    canvas.addEventListener(ev, function(){
+      isDown = false;
+      lastPos = null;
+      checkProgress();
+    });
+  });
+  canvas.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
+
+  revealBtn.addEventListener('click', function(){ reveal(false); });
+
+  nextBtn.addEventListener('click', function(){
+    if(attempt < 3){
+      loadAttempt(attempt + 1);
+    } else {
+      cardView.classList.add('hidden');
+      coverView.classList.remove('hidden');
+      attempt = 1;
+      scratchPct = 0;
+      revealed = false;
+      hasScratched = false;
+      updateProgressUI();
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+  });
+
+  startBtn.addEventListener('click', function(){
+    coverView.classList.add('hidden');
+    cardView.classList.remove('hidden');
+    loadAttempt(1);
+  });
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if(!cardView.classList.contains('hidden') && !hasScratched && !revealed){
+        sizeAndPaint();
+      }
+    }, 200);
+  });
+
+  if(window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
